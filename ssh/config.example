@@ -1,0 +1,22 @@
+# Vorlage für ~/sandbox-ssh/config – setup-host.sh kopiert sie nach ~/.ssh im Container
+# (doc/README.md Abschnitt 9). Die echte config gehört nicht ins Sandbox-Projekt.
+
+Host *
+    StrictHostKeyChecking yes        # nur Hosts aus known_hosts (vorher pinnen)
+    ForwardAgent no
+    ForwardX11 no
+    IdentitiesOnly yes               # nur den angegebenen Key anbieten
+    AddKeysToAgent yes
+    ServerAliveInterval 30
+
+# LAN-Server: zusätzlich in sandbox-allow.conf freigeben (llm-lokal.local@192.168.0.0/24 tcp 22)
+Host llm
+    HostName llm-lokal.local         # Name statt IP (DHCP); steht per Refresh in /etc/hosts des Containers
+    CheckHostIP no                   # IP darf wechseln, Host-Key bleibt gepinnt
+    User sandbox-dev
+    IdentityFile ~/.ssh/id_llm_ed25519
+
+# Server im Internet: keine Freigabe nötig
+#Host github.com
+#    User git
+#    IdentityFile ~/.ssh/id_github_sandbox_ed25519

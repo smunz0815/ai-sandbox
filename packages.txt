@@ -1,0 +1,45 @@
+# Debian-Pakete, die ins Image installiert werden (eine Zeile pro Paket)
+# Paketnamen: https://packages.debian.org/trixie/
+
+# Basis
+ca-certificates
+curl
+bash
+coreutils
+perl
+cpanminus
+make
+git
+
+# Werkzeuge
+build-essential
+jq
+ripgrep
+fd-find
+less
+nano
+vim-tiny
+tree
+file
+unzip
+zip
+wget
+procps
+openssh-client
+sqlite3
+
+# Perl
+libmoose-perl
+libmojolicious-perl
+libjson-xs-perl
+libdbi-perl
+libdbd-sqlite3-perl
+libdbd-pg-perl
+libtest-most-perl
+libperl-critic-perl
+perltidy
+
+# Python (Pakete per venv im Projekt: python3 -m venv .venv)
+python3
+python3-venv
+python3-pip

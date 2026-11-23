@@ -1,0 +1,44 @@
+# Nur gegen den rootless-Daemon des Users "sandbox" starten:
+#   docker --context sandbox compose up -d --build
+# Ohne --context schlägt der Start fehl (Netz "sandbox" fehlt im System-Docker) – gewollt.
+services:
+  sandbox:
+    build:
+      context: .
+      args:
+        APP_UID: 1000
+    image: sandbox:latest
+    container_name: sandbox
+    restart: "no"                     # kein Autostart beim Boot/Daemon-Neustart – nur über ./sandbox-start.sh
+
+    networks: [sandbox]
+    dns: [10.0.2.3, 9.9.9.9]         # 10.0.2.3 = slirp4netns -> Resolver des Hosts (gleiche Auflösung wie die Firewall), Fallback öffentlich
+    extra_hosts:
+      - "host.sandbox.internal:10.0.2.2"   # Host (nur Ports aus sandbox-allow.conf, Regel "host")
+
+    environment:
+      HOME: /data/.home               # persistent: Logins, ~/.claude, ~/.config, Caches (siehe doc/README.md)
+      DISABLE_AUTOUPDATER: "1"        # Claude Code: Root-FS read-only, Update per Rebuild
+      OLLAMA_HOST: http://host.sandbox.internal:11434   # Ollama auf dem Host (sandbox-allow.conf)
+    # ports:                          # nur falls nötig, und dann nur lokal:
+    #   - "127.0.0.1:8080:8080"
+
+    volumes:
+      - ${DATA_DIR:?DATA_DIR fehlt in .env}:/data:rw   # einziges Host-Verzeichnis, Pfad aus .env (siehe doc/data-mount.md)
+
+    read_only: true                   # Root-FS des Containers schreibgeschützt
+    tmpfs:
+      - /tmp:size=2g,mode=1777          # Builds, npm, Agenten-Temp; zählt gegen mem_limit
+      - /home/app:size=64m,mode=1777    # ungenutzt (HOME=/data/.home), Fallback
+
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 2048                  # Agenten, LSP-Server, Build-Tools
+    mem_limit: 8g                     # inkl. tmpfs /tmp
+    cpus: 4
+
+networks:
+  sandbox:
+    external: true                    # wird von setup-host.sh im rootless-Daemon angelegt

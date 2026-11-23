@@ -1,0 +1,28 @@
+# Geheimnisse – nie einchecken
+.env
+.env.*
+# Vorlage einchecken (.env selbst bleibt lokal: enthält User und Pfade)
+!/.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+id_ecdsa*
+known_hosts*
+# ssh/: nur Vorlagen
+ssh/*
+!ssh/*.example
+
+# IDE (benutzerspezifisch)
+.idea/workspace.xml
+.idea/shelf/
+.idea/httpRequests/
+.idea/dataSources*
+
+# Editor/System
+*.swp
+*~
+.DS_Store
+
+# Lokale Claude-Code-Einstellungen
+.claude/settings.local.json

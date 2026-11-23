@@ -1,0 +1,21 @@
+# Vorlage für den Entwicklungsserver (doc/README.md Abschnitt 9).
+# NICHT in ~/.ssh/authorized_keys des Users ablegen: Nach dem Login könnte Code aus der Sandbox
+# die Datei umschreiben und die Einschränkungen entfernen. Stattdessen root-eigen:
+#   /etc/ssh/authorized_keys/<user>   (root:root, 0644), aktiviert per sshd_config-Drop-in (unten)
+#
+# from=     nur aus dem LAN (Host-IP per DHCP -> Netz statt IP)
+# restrict  sperrt Port-/Agent-/X11-Forwarding, PTY, ~/.ssh/rc;  pty = interaktive Shell wieder erlauben
+from="192.168.0.0/24",restrict,pty ssh-ed25519 AAAA... sandbox-llm-lokal
+
+# Nur Git/Deploy: ohne pty, festes Kommando
+#from="192.168.0.0/24",restrict,command="/usr/local/bin/deploy.sh" ssh-ed25519 AAAA... sandbox-deploy
+
+# --- /etc/ssh/sshd_config.d/50-sandbox-dev.conf -------------------------------
+# Match User sandbox-dev
+#     AuthorizedKeysFile /etc/ssh/authorized_keys/%u
+#     AllowTcpForwarding no
+#     AllowAgentForwarding no
+#     AllowStreamLocalForwarding no
+#     X11Forwarding no
+#     PermitTunnel no
+# danach: sudo sshd -t && sudo systemctl reload ssh
